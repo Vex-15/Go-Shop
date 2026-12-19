@@ -8,10 +8,10 @@ import (
 )
 
 func (s *Server) authMiddleware() gin.HandlerFunc {
-	return func(c gin.Context) {
+	return func(c *gin.Context) {
 
 		//Authorization : Bearer JWT
-		authHeader = c.GetHeader("Authorization")
+		authHeader := c.GetHeader("Authorization")
 		if authHeader == "" {
 			utils.UnauthorizedResponse(c, "Authorization header required")
 			c.Abort()
@@ -35,5 +35,7 @@ func (s *Server) authMiddleware() gin.HandlerFunc {
 		c.Set("user_id", claims.UserID)
 		c.Set("user_email", claims.Email)
 		c.Set("user_role", claims.Role)
+
+		c.Next()
 	}
 }
