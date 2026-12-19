@@ -3,6 +3,7 @@ package server
 import (
 	"strings"
 
+	"github.com/Vex-15/Go-Shop/internal/models"
 	"github.com/Vex-15/Go-Shop/internal/utils"
 	"github.com/gin-gonic/gin"
 )
@@ -37,5 +38,24 @@ func (s *Server) authMiddleware() gin.HandlerFunc {
 		c.Set("user_role", claims.Role)
 
 		c.Next()
+	}
+
+	func (s *Server) adminMiddleware() gin.HandlerFunc{
+		return func(c *gin.Context) {
+			role, exists := c.Get("user_role")
+			if !exists{
+				utils.ForbiddenResponse(c, "Forbidden Access")
+				c.Abort()
+				return
+			}
+
+			if role!= string(models.UserRoleAdmin){
+				utils.ForbiddenResponse(c, "Forbidden")
+				c.Abort()
+				return
+			}
+
+			c.Next()
+		}
 	}
 }
